@@ -1,4 +1,4 @@
-name: Product API - CI
+name: CI
 on:
   push:
     branches:
@@ -32,8 +32,8 @@ jobs:
           
       
 
-  build-scan:
-    name: Build, Scan
+  build-scan-push:
+    name: Build, Scan and Push
     runs-on: ubuntu-latest
 
     needs: test
@@ -67,3 +67,20 @@ jobs:
           severity: HIGH,CRITICAL
           ignore-unfixed: true
           exit-code: "1"
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push Docker Image to GHCR
+        run: |
+          docker push "$IMAGE_NAME/product-api:${{ github.sha }}"
+          
+      - name: CI Summary
+        run: |
+          echo "CI completed successfully"
+          echo "Commit SHA: ${{ github.sha }}"
+          echo "Product API image: "$IMAGE_NAME/product-api:${{ github.sha }}"
