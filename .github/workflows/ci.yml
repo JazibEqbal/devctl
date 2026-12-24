@@ -83,4 +83,4 @@ jobs:
         run: |
           echo "CI completed successfully"
           echo "Commit SHA: ${{ github.sha }}"
-          echo "Product API image: "$IMAGE_NAME/product-api:${{ github.sha }}"
+          echo "Product API image: $IMAGE_NAME/product-api:${{ github.sha }}"
