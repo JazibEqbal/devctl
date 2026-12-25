@@ -71,3 +71,12 @@ spec:
             periodSeconds: 5
             timeoutSeconds: 2
             failureThreshold: 3
+
+          volumeMounts:
+            - name: product-storage
+              mountPath: /app/data
+
+      volumes:
+        - name: product-storage
+          persistentVolumeClaim:
+            claimName: product-api-pvc
