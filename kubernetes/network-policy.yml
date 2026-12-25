@@ -8,7 +8,7 @@ metadata:
 spec:
   podSelector:
     matchLabels:
-      app: app
+      app: product-api-app
 
   policyTypes:
     - Ingress
@@ -17,7 +17,7 @@ spec:
     - from:
         - podSelector:
             matchLabels:
-              app: app
+              app: product-api-app
 
       ports:
         - protocol: TCP

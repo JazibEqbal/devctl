@@ -6,7 +6,7 @@ metadata:
 
 spec:
   selector:
-    app: app
+    app: product-api-app
 
   type: NodePort         # NodePort makes the application accessible from outside the cluster through the node's network endpoint
   ports:

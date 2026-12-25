@@ -15,12 +15,12 @@ spec:
 
   selector:
     matchLabels:
-      app: app
+      app: product-api-app
 
   template:
     metadata:
       labels:
-        app: app
+        app: product-api-app
 
     spec:
 
