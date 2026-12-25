@@ -14,3 +14,13 @@ spec:
       port: 80           # Service port
       targetPort: 8000   # FastAPI container port
       nodePort: 30080    # Port exposed on the Minikube node
+
+
+# Kubernetes provides internal DNS so applications can communicate using Service names instead of hardcoded IP addresses.
+# The Service uses selectors to identify the Pods that should receive traffic.
+# By default, Kubernetes allows Pod-to-Pod communication unless Network Policies restrict it.
+# A Network Policy lets you define:
+    # Which Pods can receive traffic.
+    # Which Pods can send traffic.
+    # Which namespaces can communicate.
+    # Which ports are allowed.
