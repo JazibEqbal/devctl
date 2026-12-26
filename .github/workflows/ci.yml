@@ -90,8 +90,7 @@ jobs:
     needs: build-scan-push
 
     permissions:
-      contents: read
-      packages: write
+      contents: write
 
     steps:
       - name: Checkout repository
