@@ -2,7 +2,7 @@ name: CI
 on:
   push:
     branches:
-      - main
+      - master # changed main to master to disable auto pipeline trigger
 
 permissions:
   contents: read
@@ -102,7 +102,7 @@ jobs:
 #        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         run: |
           sed -i -E \
-            "s/^  tag: .*/  tag: \"${GITHUB_SHA}\"/" \
+            "s/^  tag: .*/  tag: \${GITHUB_SHA}\/" \
             helm/product-api-app/values.yaml
 
           git config user.name "github-actions[bot]"
