@@ -4,7 +4,7 @@ image:
   repository: ghcr.io/jazibeqbal/devctl
   pullPolicy: IfNotPresent
   imageName: product-api
-  tag: "b5e90036fad13de41935b185b5b62ffaffbe200a"
+  tag: "614ba679da941c2b96702ddb1d6c312a300de2ef"
 
 imagePullSecrets:
   - name: ghcr-secret
