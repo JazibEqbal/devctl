@@ -113,6 +113,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "Image tag is already up to date."
           else
-            git commit -m "chore: update product-api-app image to ${GITHUB_SHA}"
+            git commit -m "chore: updated product-api-app image tag to ${GITHUB_SHA}"
             git push
           fi
