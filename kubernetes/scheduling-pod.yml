@@ -1,0 +1,37 @@
+# Kubernetes Scheduler decides which Node should run a Pod based on available resources and scheduling rules.
+# nodeSelector: The simplest way to schedule a Pod on a specific type of Node.
+# Node affinity is a more flexible version of nodeSelector. It supports expressions such as In, NotIn, Exists
+# Pod affinity: Schedule near Pods matching a condition.
+# Pod anti-affinity: Avoid scheduling near Pods matching a condition.
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: scheduled-pod
+  namespace: devctl
+spec:
+  nodeSelector:
+    workload: backend
+  containers:
+    - name: nginx
+      image: nginx:latest
+
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: affinity-pod
+  namespace: devctl
+spec:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: workload
+                operator: In
+                values:
+                  - backend
+  containers:
+    - name: nginx
+      image: nginx:latest

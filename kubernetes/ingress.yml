@@ -1,0 +1,33 @@
+# Ingress: Defines HTTP/HTTPS routing rules.
+# Ingress Controller: Implements those rules and handles traffic.
+
+
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+
+metadata:
+  name: product-api-ingress
+  namespace: devctl
+
+spec:
+  ingressClassName: nginx # Ingress Controller
+
+  rules:
+    - host: product-api.local  # Domain used to access the application
+
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+
+            backend:
+              service:
+                name: product-api-svc
+                port:
+                  number: 80
+
+#        NodePort	                             Ingress
+# Exposes a Service on a node port	    Routes HTTP/HTTPS traffic
+# Usually requires a port such as 30080	Can use hostnames and URL paths
+# Simple external access	            Centralized routing
+# No built-in host/path routing rules	Supports host/path routing

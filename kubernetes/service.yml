@@ -1,0 +1,28 @@
+apiVersion: v1
+kind: Service            # A Kubernetes Service provides a stable network endpoint to access those Pods. The Service selects Pods using labels. Kubernetes distributes connections across the selected Pods.
+metadata:
+  name: product-api-svc
+  namespace: devctl
+  labels:
+    app: product-api-app
+
+spec:
+  selector:
+    app: product-api-app
+
+  type: NodePort         # NodePort makes the application accessible from outside the cluster through the node's network endpoint
+  ports:
+    - protocol: TCP
+      port: 80           # Service port
+      targetPort: 8000   # FastAPI container port
+      nodePort: 30080    # Port exposed on the Minikube node
+
+
+# Kubernetes provides internal DNS so applications can communicate using Service names instead of hardcoded IP addresses.
+# The Service uses selectors to identify the Pods that should receive traffic.
+# By default, Kubernetes allows Pod-to-Pod communication unless Network Policies restrict it.
+# A Network Policy lets you define:
+    # Which Pods can receive traffic.
+    # Which Pods can send traffic.
+    # Which namespaces can communicate.
+    # Which ports are allowed.

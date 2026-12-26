@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: product-api-policy
+  namespace: devctl
+
+spec:
+  podSelector:
+    matchLabels:
+      app: product-api-app
+
+  policyTypes:
+    - Ingress
+
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: product-api-app
+
+      ports:
+        - protocol: TCP
+          port: 8000
