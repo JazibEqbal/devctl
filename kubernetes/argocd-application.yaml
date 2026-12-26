@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: product-api-app
+  namespace: argocd
+spec:
+  project: default
+
+  source:
+    repoURL: https://github.com/JazibEqbal/devctl.git
+    targetRevision: main
+    path: helm/product-api-app
+    helm:
+      valueFiles:
+        - values.yaml
+
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: devctl
+
+  syncPolicy:
+    automated:
+      prune: false    # if true, removes resources that are no longer defined in Git
+      selfHeal: true  # corrects manual changes made directly to Kubernetes when they differ from the desired Git configuration.
+    syncOptions:
+      - CreateNamespace=true

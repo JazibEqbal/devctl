@@ -78,7 +78,7 @@ volumes:
 ingress:
   enabled: true
   className: nginx
-  host: product-api.local
+  host: api.local
   path: /
   pathType: Prefix
 

@@ -13,7 +13,7 @@ spec:
   ingressClassName: nginx # Ingress Controller
 
   rules:
-    - host: product-api.local  # Domain used to access the application
+    - host: api.local  # Domain used to access the application
 
       http:
         paths:
