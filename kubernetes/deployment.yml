@@ -3,6 +3,8 @@ kind: Deployment
 metadata:
   name: product-api-deployment
   namespace: devctl
+  labels:
+    app: product-api-app
 
 spec:
   replicas: 1

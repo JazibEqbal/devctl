@@ -3,6 +3,8 @@ kind: Service            # A Kubernetes Service provides a stable network endpoi
 metadata:
   name: product-api-svc
   namespace: devctl
+  labels:
+    app: product-api-app
 
 spec:
   selector:
