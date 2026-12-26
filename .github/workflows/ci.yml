@@ -78,7 +78,7 @@ jobs:
           docker push "$IMAGE_NAME/product-api:${{ github.sha }}"
 
       - name: Update Helm image tag
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+#        if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
         run: |
           sed -i -E \
             "s/^  tag: .*/  tag: \"${GITHUB_SHA}\"/" \
