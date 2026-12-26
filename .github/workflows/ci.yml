@@ -2,7 +2,7 @@ name: CI
 on:
   push:
     branches:
-      - dev # changed to master from main to diable pipeline trigger
+      - master # changed to master from main to diable pipeline trigger
 
 permissions:
   contents: read
