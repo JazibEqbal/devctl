@@ -1,0 +1,95 @@
+replicaCount: 2
+
+image:
+  repository: ghcr.io/jazibeqbal/devctl
+  pullPolicy: IfNotPresent
+  imageName: product-api
+  tag: 1709c5d336bca49d8b92d8f0900e026d327cb679
+
+imagePullSecrets:
+  - name: ghcr-secret
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 8000
+  nodePort: 30080
+  protocol: TCP
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 500m
+    memory: 256Mi
+
+config:
+  appName: Product API
+  appVersion: "1.0.0"
+  appEnvironment: production
+  logLevel: INFO
+
+secret:
+  apiKey: dummy-key-123
+
+serviceAccount:
+  create: false
+  automount: false
+  annotations: {}
+  name: ""
+
+strategy:
+  maxSurge: 1
+  maxUnavailable: 0
+
+startupProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  periodSeconds: 5
+  failureThreshold: 12
+
+livenessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  periodSeconds: 10
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+readinessProbe:
+  httpGet:
+    path: /health
+    port: 8000
+  periodSeconds: 5
+  timeoutSeconds: 2
+  failureThreshold: 3
+
+volumeMounts:
+  - name: product-storage
+    mountPath: /app/data
+
+volumes:
+  - name: product-storage
+    persistentVolumeClaim:
+      claimName: product-api-pvc
+
+ingress:
+  enabled: true
+  className: nginx
+  host: product-api.local
+  path: /
+  pathType: Prefix
+
+httpRoute:
+  enabled: false
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 4
+  targetCPUUtilizationPercentage: 50
+
+pvc:
+  storage: 1Gi

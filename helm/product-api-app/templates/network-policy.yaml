@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+
+metadata:
+  name: {{ .Release.Name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    app: {{ .Chart.Name }}
+
+spec:
+  podSelector:
+    matchLabels:
+      app: {{ .Chart.Name }}
+
+  policyTypes:
+    - Ingress
+
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: {{ .Chart.Name }}
+
+      ports:
+        - protocol: {{ .Values.service.protocol }}
+          port: {{ .Values.service.targetPort }}
