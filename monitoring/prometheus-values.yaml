@@ -1,0 +1,94 @@
+alertmanager:
+  enabled: true
+  persistence:
+    enabled: false
+
+pushgateway:
+  enabled: false
+
+server:
+  alertmanagers:
+    - static_configs:
+        - targets:
+            - prometheus-alertmanager:9093
+  global:
+    scrape_interval: 15s
+
+  persistentVolume:
+    enabled: true
+
+  service:
+    type: NodePort
+
+serverFiles:
+  alerting_rules.yml:
+    groups:
+      - name: product-api-alerts
+        rules:
+          - alert: ProductAPIDown
+            expr: up{job="product-api-app-metrics"} == 0
+            for: 1m
+            labels:
+              severity: critical
+            annotations:
+              summary: Product API is down
+              description: Prometheus cannot scrape the Product API.
+
+          - alert: HighRequestLatency
+            expr: |
+              (
+                rate(app_request_latency_seconds_sum[5m])
+                /
+                rate(app_request_latency_seconds_count[5m])
+              ) > 1
+            for: 1m
+            labels:
+              severity: warning
+            annotations:
+              summary: High API request latency
+              description: Average API request latency exceeds 1 second.
+
+          - alert: HighHTTPErrorRate
+            expr: |
+              (
+                sum(rate(app_requests_total{http_status=~"5.."}[5m]))
+                /
+                clamp_min(sum(rate(app_requests_total[5m])), 0.001)
+              ) > 0.05
+            for: 2m
+            labels:
+              severity: warning
+            annotations:
+              summary: High HTTP 5xx error rate
+              description: More than 5 percent of API requests are returning 5xx responses.
+
+extraScrapeConfigs: |
+  - job_name: product-api-app-metrics
+    metrics_path: /metrics
+    static_configs:
+      - targets:
+          - api.local
+
+prometheus-node-exporter:
+  enabled: true
+
+prometheus-pushgateway:
+  enabled: false
+
+alertmanagerFiles:
+  alertmanager.yml: |
+    global:
+      resolve_timeout: 5m
+
+    route:
+      receiver: default-webhook
+      group_by: ['alertname', 'severity']
+      group_wait: 10s
+      group_interval: 5m
+      repeat_interval: 1h
+
+    receivers:
+      - name: default-webhook
+        webhook_configs:
+          - url: http://webhook-receiver:5001/alerts
+            send_resolved: true

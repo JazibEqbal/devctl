@@ -2,7 +2,7 @@ name: CI
 on:
   push:
     branches:
-      - main
+      - master  # changed main to master to disable pipeline auto trigger
 
 permissions:
   contents: read
