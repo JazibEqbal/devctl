@@ -1,12 +1,51 @@
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+from prometheus_client import Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
+from starlette.responses import Response
+import time
 
 app = FastAPI(
     title="DevOps Product API",
     version="1.0.0",
     description="Sample API for DevOps CI/CD learning"
 )
+
+REQUEST_COUNT = Counter(
+    "app_requests_total",
+    "Total number of HTTP requests",
+    ["method", "endpoint", "http_status"]
+)
+
+REQUEST_LATENCY = Histogram(
+    "app_request_latency_seconds",
+    "HTTP request latency"
+)
+
+@app.middleware("http")
+async def monitor_requests(request, call_next):
+    start_time = time.time()
+
+    response = await call_next(request)
+
+    duration = time.time() - start_time
+
+    REQUEST_COUNT.labels(
+        method=request.method,
+        endpoint=request.url.path,
+        http_status=response.status_code
+    ).inc()
+
+    REQUEST_LATENCY.observe(duration)
+
+    return response
+
+@app.get("/metrics")
+def metrics():
+    return Response(
+        generate_latest(),
+        media_type=CONTENT_TYPE_LATEST
+    )
 
 products = [
     {"id": 1, "name": "Laptop", "price": 75000, "category": "Electronics"},
