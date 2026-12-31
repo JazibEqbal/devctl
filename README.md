@@ -76,12 +76,6 @@ and centralized logging.
   Logging                 Grafana Loki, Grafana   Planned centralized log
                           Alloy                   aggregation and
                                                   collection
-
-  Infrastructure as Code  Terraform               Planned infrastructure
-                                                  provisioning
-
-  Configuration           Ansible                 Planned configuration
-  management                                      automation
   -----------------------------------------------------------------------
 
 The project is designed for a Linux laptop with approximately 16 GB RAM.
@@ -91,6 +85,79 @@ starting every service together.
 ------------------------------------------------------------------------
 
 ## Architecture and Workflow
+
+### Architecture design
+
+```text
+                         DEVELOPER
+                             |
+                             v
+                          GITHUB
+                             |
+                             v
+                  +----------------------+
+                  |   GITHUB ACTIONS     |
+                  |----------------------|
+                  | 1. Run Pytest        |
+                  | 2. Build Docker Image|
+                  | 3. Trivy Scan        |
+                  | 4. Publish Image     |
+                  +----------------------+
+                             |
+                             v
+                    +------------------+
+                    |       GHCR       |
+                    +------------------+
+                             |
+                   Update image SHA in Git
+                             |
+                             v
+                    +------------------+
+                    |   GITHUB REPO    |
+                    |   Helm Charts    |
+                    +------------------+
+                             |
+                             v
+                    +------------------+
+                    |     ARGO CD      |
+                    |      GitOps      |
+                    +------------------+
+                             |
+                             v
+              +--------------------------------+
+              |       MINIKUBE / KUBERNETES    |
+              |                                |
+              |  +--------------------------+  |
+              |  |    PRODUCT API           |  |
+              |  |    FastAPI               |  |
+              |  +--------------------------+  |
+              |              |                 |
+              |       +------+-------+         |
+              |       |              |         |
+              |       v              v         |
+              |   METRICS          LOGS        |
+              |       |              |         |
+              |       v              v         |
+              |  +----------+   +----------+   |
+              |  |Prometheus|   |  Alloy   |   |
+              |  +----------+   +----------+   |
+              |       |              |         |
+              |       v              v         |
+              |  +----------+   +----------+   |
+              |  |Alertmgr  |   |   Loki   |   |
+              |  +----------+   +----------+   |
+              |                      |         |
+              +----------------------+---------+
+                             |
+                             v
+                    +------------------+
+                    |      GRAFANA     |
+                    |------------------|
+                    | Metrics Dashboard|
+                    | Log Exploration  |
+                    +------------------+
+
+```
 
 ### CI workflow
 
@@ -167,8 +234,8 @@ devctl/
 ├── monitoring/
 │   ├── prometheus-values.yaml
 │   ├── grafana-values.yaml
-├── terraform/
-├── ansible/
+│   ├── loki-values.yaml
+│   ├── alloy-values.yaml
 ├── docs/
 ├── compose.yaml
 ├── .dockerignore
@@ -724,35 +791,6 @@ git pull --rebase
     Kubernetes RBAC.
 -   Do not expose the Minikube API server or internal dashboards to the
     public internet.
-
-------------------------------------------------------------------------
-
-## Current Status and Next Steps
-
-### Covered in the learning roadmap
-
--   [x] FastAPI application and Pytest
--   [x] Docker and Docker Compose
--   [x] GitHub Actions CI
--   [x] GHCR image publishing
--   [x] Trivy image scanning
--   [x] Kubernetes fundamentals with Minikube
--   [x] Helm fundamentals and chart structure
--   [x] Argo CD and GitOps workflow
--   [x] Prometheus metrics, PromQL and alerting concepts
--   [x] Grafana dashboards, variables and provisioning concepts
-
-### In progress / planned
-
--   [ ] Loki and Grafana Alloy for centralized logging
--   [ ] Terraform for Infrastructure as Code
--   [ ] Ansible for configuration management
--   [ ] Final end-to-end validation and interview revision
-
-> Learning topics being covered does not necessarily mean every
-> component has been installed and verified on the local machine.
-> Validate each installation and workflow in your environment before
-> treating it as operational.
 
 ------------------------------------------------------------------------
 
